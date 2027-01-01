@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://notet0t0.local/schemas/session.json",
+  "title": "noteT0T0 analysis session",
+  "type": "object",
+  "required": ["sessionId", "sampleRate", "bpm", "key", "scale", "tracks"],
+  "properties": {
+    "sessionId": {"type": "string"},
+    "sampleRate": {"type": "number", "minimum": 8000},
+    "durationSeconds": {"type": "number", "minimum": 0},
+    "bpm": {"type": "number", "minimum": 20, "maximum": 300},
+    "key": {"type": "string"},
+    "scale": {"enum": ["Major", "Minor", "Other"]},
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["trackId", "midiChannel", "name", "color", "active", "notes"],
+        "properties": {
+          "trackId": {"type": "integer", "minimum": 1, "maximum": 10},
+          "midiChannel": {"type": "integer", "minimum": 0, "maximum": 9},
+          "name": {"type": "string"},
+          "color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+          "active": {"type": "boolean"},
+          "solo": {"type": "boolean"},
+          "mute": {"type": "boolean"},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "features": {
+            "type": "object",
+            "properties": {
+              "brightness": {"type": "number", "minimum": 0, "maximum": 1},
+              "stereoWidth": {"type": "number", "minimum": 0, "maximum": 1},
+              "transient": {"type": "number", "minimum": 0, "maximum": 1},
+              "saturation": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "pitch", "velocity", "startSeconds", "endSeconds"],
+              "properties": {
+                "id": {"type": "integer"},
+                "pitch": {"type": "integer", "minimum": 36, "maximum": 120},
+                "velocity": {"type": "integer", "minimum": 1, "maximum": 127},
+                "startSeconds": {"type": "number", "minimum": 0},
+                "endSeconds": {"type": "number", "minimum": 0},
+                "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                "microPitchCents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["timeSeconds", "cents"],
+                    "properties": {
+                      "timeSeconds": {"type": "number"},
+                      "cents": {"type": "number", "minimum": -100, "maximum": 100}
+                    }
+                  }
+                },
+                "formantShiftSemitones": {"type": "number", "minimum": -12, "maximum": 12},
+                "vibratoDepthCents": {"type": "number", "minimum": 0, "maximum": 100},
+                "timingOffsetSeconds": {"type": "number"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
